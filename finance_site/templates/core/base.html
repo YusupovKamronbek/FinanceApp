@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}FinanceApp{% endblock %}</title>
+
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * { font-family: 'Inter', sans-serif; }
+
+        body { background-color: #f0f2f5; color: #1a1a2e; }
+
+        /* Navbar */
+        .navbar {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            box-shadow: 0 2px 20px rgba(0,0,0,0.3);
+            padding: 12px 0;
+        }
+        .navbar-brand {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #fff !important;
+        }
+        .navbar-brand span { color: #e94560; }
+        .nav-link {
+            color: rgba(255,255,255,0.8) !important;
+            font-weight: 500;
+            font-size: 0.9rem;
+            padding: 8px 14px !important;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+        .nav-link:hover { color: #fff !important; background: rgba(255,255,255,0.1); }
+
+        /* Sidebar */
+        .sidebar {
+            background: #fff;
+            min-height: calc(100vh - 66px);
+            width: 240px;
+            position: fixed;
+            left: 0;
+            top: 66px;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.05);
+            padding: 20px 0;
+            z-index: 100;
+        }
+        .sidebar .nav-link {
+            color: #555 !important;
+            padding: 10px 20px !important;
+            border-radius: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.9rem;
+            border-left: 3px solid transparent;
+        }
+        .sidebar .nav-link:hover {
+            background: #f0f2f5 !important;
+            color: #1a1a2e !important;
+            border-left-color: #e94560;
+        }
+        .sidebar .nav-link.active {
+            background: #fff0f3 !important;
+            color: #e94560 !important;
+            border-left-color: #e94560;
+            font-weight: 600;
+        }
+        .sidebar .nav-link i { font-size: 1.1rem; width: 20px; }
+        .sidebar-section {
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #aaa;
+            padding: 15px 20px 5px;
+        }
+
+        /* Main content */
+        .main-content {
+            margin-left: 240px;
+            padding: 30px;
+            min-height: calc(100vh - 66px);
+        }
+
+        /* Cards */
+        .card {
+            border: none;
+            border-radius: 16px;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.06);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .card:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0,0,0,0.1); }
+        .card-header {
+            background: transparent;
+            border-bottom: 1px solid #f0f0f0;
+            font-weight: 600;
+            padding: 16px 20px;
+        }
+
+        /* Stat cards */
+        .stat-card {
+            border-radius: 16px;
+            padding: 24px;
+            color: #fff;
+            position: relative;
+            overflow: hidden;
+        }
+        .stat-card::after {
+            content: '';
+            position: absolute;
+            top: -20px; right: -20px;
+            width: 100px; height: 100px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.1);
+        }
+        .stat-card .stat-icon { font-size: 2rem; opacity: 0.9; }
+        .stat-card .stat-value { font-size: 1.8rem; font-weight: 700; margin: 8px 0 4px; }
+        .stat-card .stat-label { font-size: 0.85rem; opacity: 0.85; }
+        .stat-card-red    { background: linear-gradient(135deg, #e94560, #c0392b); }
+        .stat-card-blue   { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
+        .stat-card-green  { background: linear-gradient(135deg, #10b981, #059669); }
+        .stat-card-purple { background: linear-gradient(135deg, #8b5cf6, #6d28d9); }
+
+        /* Buttons */
+        .btn-primary {
+            background: linear-gradient(135deg, #e94560, #c0392b);
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            padding: 10px 20px;
+        }
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #c0392b, #a93226);
+            transform: translateY(-1px);
+        }
+        .btn-outline-primary {
+            border-color: #e94560;
+            color: #e94560;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+        .btn-outline-primary:hover { background: #e94560; border-color: #e94560; }
+
+        /* Alerts */
+        .alert { border: none; border-radius: 12px; font-weight: 500; }
+
+        /* Progress */
+        .progress { border-radius: 10px; height: 8px; background: #f0f2f5; }
+        .progress-bar { border-radius: 10px; }
+
+        /* Tables */
+        .table { border-radius: 12px; overflow: hidden; }
+        .table thead th {
+            background: #f8f9fa;
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #666;
+            border: none;
+        }
+        .table tbody td { vertical-align: middle; border-color: #f0f0f0; }
+
+        /* Page header */
+        .page-header { margin-bottom: 28px; }
+        .page-header h1 { font-size: 1.6rem; font-weight: 700; color: #1a1a2e; margin-bottom: 4px; }
+        .page-header p { color: #888; font-size: 0.9rem; margin: 0; }
+
+        .badge { border-radius: 8px; font-weight: 500; }
+        .fw-500 { font-weight: 500; }
+        .fw-600 { font-weight: 600; }
+
+        @media (max-width: 768px) {
+            .sidebar { display: none; }
+            .main-content { margin-left: 0; padding: 15px; }
+        }
+    </style>
+
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg">
+    <div class="container-fluid px-4">
+        <a class="navbar-brand" href="/">💰 Finance<span>App</span></a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto align-items-center gap-1">
+                {% if user.is_authenticated %}
+                    <li class="nav-item">
+                        <span class="nav-link text-white-50">
+                            👋 {{ user.first_name|default:user.username }}
+                        </span>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'expenses:list' %}">
+                            <i class="bi bi-speedometer2"></i> Финансы
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <form method="post" action="{% url 'logout' %}" class="d-inline">
+                            {% csrf_token %}
+                            <button type="submit" class="nav-link btn btn-link">
+                                <i class="bi bi-box-arrow-right"></i> Выйти
+                            </button>
+                        </form>
+                    </li>
+                {% else %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'login' %}">
+                            <i class="bi bi-person"></i> Войти
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="btn btn-primary btn-sm ms-2" href="{% url 'register' %}">
+                            Регистрация
+                        </a>
+                    </li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div class="d-flex">
+    {% if user.is_authenticated %}
+    <!-- Sidebar -->
+    <nav class="sidebar">
+        <div class="sidebar-section">Главное</div>
+        <a href="{% url 'expenses:list' %}"
+           class="nav-link {% if request.resolver_match.app_name == 'expenses' %}active{% endif %}">
+            <i class="bi bi-speedometer2"></i> Финансы
+        </a>
+
+        <div class="sidebar-section">Финансы</div>
+        <a href="{% url 'expenses:list' %}"
+           class="nav-link {% if request.resolver_match.app_name == 'expenses' %}active{% endif %}">
+            <i class="bi bi-receipt"></i> Расходы
+        </a>
+        <a href="{% url 'budget:list' %}"
+           class="nav-link {% if request.resolver_match.app_name == 'budget' %}active{% endif %}">
+            <i class="bi bi-wallet2"></i> Бюджет
+        </a>
+        <a href="{% url 'savings:list' %}"
+           class="nav-link {% if request.resolver_match.app_name == 'savings' %}active{% endif %}">
+            <i class="bi bi-piggy-bank"></i> Накопления
+        </a>
+        <a href="{% url 'goals:list' %}"
+           class="nav-link {% if request.resolver_match.app_name == 'goals' %}active{% endif %}">
+            <i class="bi bi-trophy"></i> Цели
+        </a>
+        <a href="{% url 'investments:list' %}"
+           class="nav-link {% if request.resolver_match.app_name == 'investments' %}active{% endif %}">
+            <i class="bi bi-graph-up-arrow"></i> Инвестиции
+        </a>
+
+        <div class="sidebar-section">Аналитика</div>
+        <a href="{% url 'expenses:analytics' %}" class="nav-link">
+            <i class="bi bi-bar-chart"></i> Аналитика
+        </a>
+    </nav>
+    {% endif %}
+
+    <!-- Main content -->
+    <main class="main-content {% if not user.is_authenticated %}w-100{% endif %}">
+        {% if messages %}
+            <div class="mb-4">
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+{% block extra_js %}{% endblock %}
+</body>
+</html>

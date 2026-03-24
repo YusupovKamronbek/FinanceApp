@@ -1,0 +1,306 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Дашборд — FinanceApp{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h1>📊 Финансы</h1>
+        <p>Обзор ваших финансов</p>
+    </div>
+    <a href="{% url 'expenses:create' %}" class="btn btn-primary">
+        <i class="bi bi-plus-lg"></i> Добавить расход
+    </a>
+</div>
+
+<!-- Stat Cards -->
+<div class="row g-4 mb-4">
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card stat-card-red">
+            <div class="stat-icon">💸</div>
+            <div class="stat-value">{{ monthly_expenses|floatformat:0 }}</div>
+            <div class="stat-label">Расходы за месяц</div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card stat-card-green">
+            <div class="stat-icon">🏦</div>
+            <div class="stat-value">{{ total_savings|floatformat:0 }}</div>
+            <div class="stat-label">Всего накоплено</div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card stat-card-blue">
+            <div class="stat-icon">📈</div>
+            <div class="stat-value">{{ total_invested|floatformat:0 }}</div>
+            <div class="stat-label">Инвестировано</div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card stat-card-purple">
+            <div class="stat-icon">💹</div>
+            <div class="stat-value">{{ investment_profit|floatformat:0 }}</div>
+            <div class="stat-label">Прибыль с инвестиций</div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-8">
+        <div class="card h-100">
+            <div class="card-header">
+                <i class="bi bi-graph-up text-primary"></i> Расходы за 6 месяцев
+            </div>
+            <div class="card-body">
+                <canvas id="lineChart" height="100"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <i class="bi bi-pie-chart text-danger"></i> По категориям
+            </div>
+            <div class="card-body d-flex align-items-center justify-content-center">
+                {% if cat_values != '[]' %}
+                    <canvas id="pieChart"></canvas>
+                {% else %}
+                    <div class="text-center text-muted py-4">
+                        <i class="bi bi-inbox fs-1"></i>
+                        <p class="mt-2">Нет данных за этот месяц</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Budgets + Goals -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-wallet2 text-success"></i> Активные бюджеты</span>
+                <a href="{% url 'budget:create' %}" class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-plus"></i> Добавить
+                </a>
+            </div>
+            <div class="card-body">
+                {% if active_budgets %}
+                    {% for budget in active_budgets %}
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="fw-500">
+                                {{ budget.category.icon }} {{ budget.category.name }}
+                            </span>
+                            <small class="text-muted">
+                                {{ budget.spent_amount|floatformat:0 }} /
+                                {{ budget.limit_amount|floatformat:0 }}
+                            </small>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar bg-{{ budget.status_color }}"
+                                 style="width: {{ budget.usage_percent }}%"></div>
+                        </div>
+                        <small class="text-{{ budget.status_color }}">
+                            {{ budget.usage_percent }}% использовано
+                        </small>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="text-center text-muted py-3">
+                        <i class="bi bi-wallet2 fs-2"></i>
+                        <p class="mt-2 mb-0">Нет активных бюджетов</p>
+                        <a href="{% url 'budget:create' %}" class="btn btn-sm btn-primary mt-2">
+                            Создать бюджет
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-trophy text-warning"></i> Цели накопления</span>
+                <a href="{% url 'goals:create' %}" class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-plus"></i> Добавить
+                </a>
+            </div>
+            <div class="card-body">
+                {% if goals %}
+                    {% for goal in goals %}
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="fw-500">{{ goal.icon }} {{ goal.title }}</span>
+                            <small class="text-muted">
+                                {{ goal.current_amount|floatformat:0 }} /
+                                {{ goal.target_amount|floatformat:0 }}
+                            </small>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar bg-info"
+                                 style="width: {{ goal.progress_percent }}%"></div>
+                        </div>
+                        <small class="text-muted">{{ goal.progress_percent }}% достигнуто</small>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="text-center text-muted py-3">
+                        <i class="bi bi-trophy fs-2"></i>
+                        <p class="mt-2 mb-0">Нет активных целей</p>
+                        <a href="{% url 'goals:create' %}" class="btn btn-sm btn-primary mt-2">
+                            Создать цель
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tips + Recent Expenses -->
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card h-100">
+            <div class="card-header">
+                <i class="bi bi-lightbulb text-warning"></i> Советы по финансам
+            </div>
+            <div class="card-body">
+                {% for tip in tips %}
+                <div class="alert alert-{{ tip.type }} py-2 px-3 mb-2">
+                    <strong>{{ tip.icon }} {{ tip.title }}</strong>
+                    <p class="mb-0 small mt-1">{{ tip.text }}</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-clock-history text-secondary"></i> Последние расходы</span>
+                <a href="{% url 'expenses:list' %}" class="btn btn-sm btn-outline-primary">
+                    Все расходы
+                </a>
+            </div>
+            <div class="card-body p-0">
+                {% if recent_expenses %}
+                <div class="table-responsive">
+                    <table class="table mb-0">
+                        <thead>
+                            <tr>
+                                <th>Название</th>
+                                <th>Категория</th>
+                                <th>Дата</th>
+                                <th class="text-end">Сумма</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for expense in recent_expenses %}
+                            <tr>
+                                <td class="fw-500">{{ expense.title }}</td>
+                                <td>
+                                    {% if expense.category %}
+                                        <span class="badge"
+                                              style="background:{{ expense.category.color }}">
+                                            {{ expense.category.icon }}
+                                            {{ expense.category.name }}
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">Без категории</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-muted small">{{ expense.date }}</td>
+                                <td class="text-end fw-600 text-danger">
+                                    {{ expense.amount|floatformat:0 }}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                    <div class="text-center text-muted py-4">
+                        <i class="bi bi-inbox fs-2"></i>
+                        <p class="mt-2">Нет расходов</p>
+                        <a href="{% url 'expenses:create' %}" class="btn btn-sm btn-primary">
+                            Добавить расход
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Line Chart
+    const lineCtx = document.getElementById('lineChart');
+    if (lineCtx) {
+        new Chart(lineCtx, {
+            type: 'line',
+            data: {
+                labels: {{ months_labels|safe }},
+                datasets: [{
+                    label: 'Расходы',
+                    data: {{ months_values|safe }},
+                    borderColor: '#e94560',
+                    backgroundColor: 'rgba(233,69,96,0.1)',
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.4,
+                    pointBackgroundColor: '#e94560',
+                    pointRadius: 5,
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: '#f0f0f0' },
+                        ticks: { font: { size: 11 } }
+                    },
+                    x: {
+                        grid: { display: false },
+                        ticks: { font: { size: 11 } }
+                    }
+                }
+            }
+        });
+    }
+
+    // Pie Chart
+    const pieCtx = document.getElementById('pieChart');
+    if (pieCtx) {
+        new Chart(pieCtx, {
+            type: 'doughnut',
+            data: {
+                labels: {{ cat_labels|safe }},
+                datasets: [{
+                    data: {{ cat_values|safe }},
+                    backgroundColor: {{ cat_colors|safe }},
+                    borderWidth: 2,
+                    borderColor: '#fff',
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { font: { size: 11 }, padding: 10 }
+                    }
+                }
+            }
+        });
+    }
+</script>
+{% endblock %}

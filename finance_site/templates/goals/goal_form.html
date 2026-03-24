@@ -1,0 +1,143 @@
+{% extends 'core/base.html' %}
+
+{% block title %}{{ action }} — FinanceApp{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h1>🎯 {{ action }}</h1>
+        <p>Поставьте финансовую цель</p>
+    </div>
+    <a href="{% url 'goals:list' %}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i> Назад
+    </a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-trophy text-warning"></i> Информация о цели
+            </div>
+            <div class="card-body p-4">
+                <form method="post">
+                    {% csrf_token %}
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-8">
+                            <label class="form-label fw-500">{{ form.title.label }}</label>
+                            {{ form.title }}
+                            {% if form.title.errors %}
+                                <div class="text-danger small mt-1">{{ form.title.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-500">{{ form.icon.label }}</label>
+                            {{ form.icon }}
+                            {% if form.icon.errors %}
+                                <div class="text-danger small mt-1">{{ form.icon.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-500">{{ form.description.label }}</label>
+                        {{ form.description }}
+                        {% if form.description.errors %}
+                            <div class="text-danger small mt-1">{{ form.description.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-500">{{ form.target_amount.label }}</label>
+                            {{ form.target_amount }}
+                            {% if form.target_amount.errors %}
+                                <div class="text-danger small mt-1">{{ form.target_amount.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-500">{{ form.current_amount.label }}</label>
+                            {{ form.current_amount }}
+                            {% if form.current_amount.errors %}
+                                <div class="text-danger small mt-1">{{ form.current_amount.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label fw-500">{{ form.deadline.label }}</label>
+                            {{ form.deadline }}
+                            {% if form.deadline.errors %}
+                                <div class="text-danger small mt-1">{{ form.deadline.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-500">{{ form.status.label }}</label>
+                            {{ form.status }}
+                            {% if form.status.errors %}
+                                <div class="text-danger small mt-1">{{ form.status.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary px-4">
+                            <i class="bi bi-check-lg"></i> Сохранить
+                        </button>
+                        <a href="{% url 'goals:list' %}" class="btn btn-outline-secondary px-4">
+                            <i class="bi bi-x-lg"></i> Отмена
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Правая колонка -->
+    <div class="col-lg-4">
+        <div class="card mb-3">
+            <div class="card-header">
+                <i class="bi bi-lightbulb text-warning"></i> Примеры целей
+            </div>
+            <div class="card-body p-0">
+                <div class="list-group list-group-flush rounded-3">
+                    <div class="list-group-item border-0 py-2">🏠 Купить квартиру</div>
+                    <div class="list-group-item border-0 py-2">🚗 Новый автомобиль</div>
+                    <div class="list-group-item border-0 py-2">✈️ Путешествие мечты</div>
+                    <div class="list-group-item border-0 py-2">🎓 Оплата обучения</div>
+                    <div class="list-group-item border-0 py-2">💍 Свадьба</div>
+                    <div class="list-group-item border-0 py-2">💰 Подушка безопасности</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-info-circle text-primary"></i> Советы
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled mb-0">
+                    <li class="mb-2">
+                        <i class="bi bi-check-circle text-success me-2"></i>
+                        Ставьте реальные сроки
+                    </li>
+                    <li class="mb-2">
+                        <i class="bi bi-check-circle text-success me-2"></i>
+                        Разбивайте на подцели
+                    </li>
+                    <li class="mb-2">
+                        <i class="bi bi-check-circle text-success me-2"></i>
+                        Откладывайте регулярно
+                    </li>
+                    <li>
+                        <i class="bi bi-check-circle text-success me-2"></i>
+                        Следите за прогрессом
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

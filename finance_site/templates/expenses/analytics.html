@@ -1,0 +1,184 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Аналитика — FinanceApp{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h1>📊 Аналитика расходов</h1>
+        <p>Детальный анализ ваших трат</p>
+    </div>
+    <a href="{% url 'expenses:create' %}" class="btn btn-primary">
+        <i class="bi bi-plus-lg"></i> Добавить расход
+    </a>
+</div>
+
+<!-- Line Chart -->
+<div class="row g-4 mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-graph-up text-primary"></i> Расходы за последние 6 месяцев
+            </div>
+            <div class="card-body">
+                <canvas id="lineChart" height="80"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Category Breakdown -->
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card h-100">
+            <div class="card-header">
+                <i class="bi bi-pie-chart text-danger"></i> Расходы по категориям (текущий месяц)
+            </div>
+            <div class="card-body d-flex align-items-center justify-content-center">
+                {% if category_breakdown %}
+                    <canvas id="pieChart"></canvas>
+                {% else %}
+                    <div class="text-center text-muted py-4">
+                        <i class="bi bi-inbox fs-1"></i>
+                        <p class="mt-2">Нет данных за этот месяц</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>
+                    <i class="bi bi-list-ul text-secondary"></i> Детализация по категориям
+                </span>
+                <span class="badge bg-danger">
+                    Итого: {{ current_month_total|floatformat:0 }} сум
+                </span>
+            </div>
+            <div class="card-body p-0">
+                {% if category_breakdown %}
+                <div class="table-responsive">
+                    <table class="table mb-0">
+                        <thead>
+                            <tr>
+                                <th>Категория</th>
+                                <th>Сумма</th>
+                                <th>Доля</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in category_breakdown %}
+                            <tr>
+                                <td>
+                                    <span class="badge me-2"
+                                          style="background: {{ item.category__color|default:'#6b7280' }}">
+                                        {{ item.category__icon|default:'💰' }}
+                                        {{ item.category__name|default:'Без категории' }}
+                                    </span>
+                                </td>
+                                <td class="fw-600 text-danger">
+                                    {{ item.total|floatformat:0 }} сум
+                                </td>
+                                <td style="min-width: 150px;">
+                                    {% if current_month_total %}
+                                        {% widthratio item.total current_month_total 100 as pct %}
+                                        <div class="d-flex align-items-center gap-2">
+                                            <div class="progress flex-grow-1">
+                                                <div class="progress-bar"
+                                                     style="width: {{ pct }}%;
+                                                            background: {{ item.category__color|default:'#6b7280' }}">
+                                                </div>
+                                            </div>
+                                            <small class="text-muted">{{ pct }}%</small>
+                                        </div>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                    <div class="text-center text-muted py-5">
+                        <i class="bi bi-inbox fs-1"></i>
+                        <p class="mt-3">Нет расходов за текущий месяц</p>
+                        <a href="{% url 'expenses:create' %}" class="btn btn-primary">
+                            <i class="bi bi-plus-lg"></i> Добавить расход
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Line Chart
+    const lineCtx = document.getElementById('lineChart');
+    if (lineCtx) {
+        new Chart(lineCtx, {
+            type: 'bar',
+            data: {
+                labels: {{ months_labels|safe }},
+                datasets: [{
+                    label: 'Расходы',
+                    data: {{ months_values|safe }},
+                    backgroundColor: 'rgba(233,69,96,0.8)',
+                    borderColor: '#e94560',
+                    borderWidth: 2,
+                    borderRadius: 8,
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: '#f0f0f0' },
+                        ticks: { font: { size: 11 } }
+                    },
+                    x: {
+                        grid: { display: false },
+                        ticks: { font: { size: 11 } }
+                    }
+                }
+            }
+        });
+    }
+
+    // Pie Chart
+    const pieCtx = document.getElementById('pieChart');
+    if (pieCtx) {
+        const colors = [{% for item in category_breakdown %}'{{ item.category__color|default:"#6b7280" }}',{% endfor %}];
+        const labels = [{% for item in category_breakdown %}'{{ item.category__name|default:"Без категории" }}',{% endfor %}];
+        const values = [{% for item in category_breakdown %}{{ item.total }},{% endfor %}];
+
+        new Chart(pieCtx, {
+            type: 'doughnut',
+            data: {
+                labels: labels,
+                datasets: [{
+                    data: values,
+                    backgroundColor: colors,
+                    borderWidth: 2,
+                    borderColor: '#fff',
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { font: { size: 11 }, padding: 10 }
+                    }
+                }
+            }
+        });
+    }
+</script>
+{% endblock %}

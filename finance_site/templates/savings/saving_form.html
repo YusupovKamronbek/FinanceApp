@@ -1,0 +1,129 @@
+{% extends 'core/base.html' %}
+
+{% block title %}{{ action }} — FinanceApp{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h1>🏦 {{ action }}</h1>
+        <p>Настройте счёт накоплений</p>
+    </div>
+    <a href="{% url 'savings:list' %}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i> Назад
+    </a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-piggy-bank text-success"></i> Информация о счёте
+            </div>
+            <div class="card-body p-4">
+                <form method="post">
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+                        <label class="form-label fw-500">{{ form.name.label }}</label>
+                        {{ form.name }}
+                        {% if form.name.errors %}
+                            <div class="text-danger small mt-1">{{ form.name.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-500">{{ form.balance.label }}</label>
+                            {{ form.balance }}
+                            {% if form.balance.errors %}
+                                <div class="text-danger small mt-1">{{ form.balance.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-500">{{ form.target.label }}</label>
+                            {{ form.target }}
+                            <div class="text-muted small mt-1">Необязательно</div>
+                            {% if form.target.errors %}
+                                <div class="text-danger small mt-1">{{ form.target.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-500">{{ form.interest_rate.label }}</label>
+                        {{ form.interest_rate }}
+                        <div class="text-muted small mt-1">Необязательно — процент доходности в год</div>
+                        {% if form.interest_rate.errors %}
+                            <div class="text-danger small mt-1">{{ form.interest_rate.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary px-4">
+                            <i class="bi bi-check-lg"></i> Сохранить
+                        </button>
+                        <a href="{% url 'savings:list' %}" class="btn btn-outline-secondary px-4">
+                            <i class="bi bi-x-lg"></i> Отмена
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Правая колонка -->
+    <div class="col-lg-4">
+        <div class="card mb-3">
+            <div class="card-header">
+                <i class="bi bi-lightbulb text-warning"></i> Советы по накоплениям
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled mb-0">
+                    <li class="mb-2">
+                        <i class="bi bi-check-circle text-success me-2"></i>
+                        Откладывайте минимум 10% дохода
+                    </li>
+                    <li class="mb-2">
+                        <i class="bi bi-check-circle text-success me-2"></i>
+                        Создайте подушку безопасности на 3-6 месяцев
+                    </li>
+                    <li class="mb-2">
+                        <i class="bi bi-check-circle text-success me-2"></i>
+                        Используйте депозиты для пассивного дохода
+                    </li>
+                    <li>
+                        <i class="bi bi-check-circle text-success me-2"></i>
+                        Ставьте конкретные цели накоплений
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-calculator text-primary"></i> Примеры счетов
+            </div>
+            <div class="card-body p-0">
+                <div class="list-group list-group-flush rounded-3">
+                    <div class="list-group-item border-0 py-2">
+                        <div class="fw-500">🛡️ Подушка безопасности</div>
+                        <small class="text-muted">3-6 месячных расходов</small>
+                    </div>
+                    <div class="list-group-item border-0 py-2">
+                        <div class="fw-500">✈️ Отпуск</div>
+                        <small class="text-muted">Накопления на путешествие</small>
+                    </div>
+                    <div class="list-group-item border-0 py-2">
+                        <div class="fw-500">🏠 Первый взнос</div>
+                        <small class="text-muted">На покупку жилья</small>
+                    </div>
+                    <div class="list-group-item border-0 py-2">
+                        <div class="fw-500">🎓 Образование</div>
+                        <small class="text-muted">На обучение</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

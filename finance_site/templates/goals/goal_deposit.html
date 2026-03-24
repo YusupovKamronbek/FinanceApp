@@ -1,0 +1,104 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Пополнить цель — FinanceApp{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-5 col-md-7">
+
+        <div class="page-header">
+            <h1>💰 Пополнить цель</h1>
+            <p>Добавьте средства к вашей цели</p>
+        </div>
+
+        <!-- Goal Info -->
+        <div class="card mb-4">
+            <div class="card-body p-4">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div style="font-size: 3rem;">{{ goal.icon }}</div>
+                    <div>
+                        <h4 class="fw-600 mb-1">{{ goal.title }}</h4>
+                        {% if goal.description %}
+                            <p class="text-muted small mb-0">{{ goal.description }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Progress -->
+                <div class="mb-2">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span class="small text-muted">Прогресс</span>
+                        <span class="small fw-600 text-primary">
+                            {{ goal.progress_percent }}%
+                        </span>
+                    </div>
+                    <div class="progress" style="height: 12px;">
+                        <div class="progress-bar bg-info"
+                             style="width: {{ goal.progress_percent }}%">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-2 mt-2">
+                    <div class="col-4 text-center">
+                        <div class="fw-600 text-success">
+                            {{ goal.current_amount|floatformat:0 }}
+                        </div>
+                        <small class="text-muted">Накоплено</small>
+                    </div>
+                    <div class="col-4 text-center border-start border-end">
+                        <div class="fw-600 text-primary">
+                            {{ goal.target_amount|floatformat:0 }}
+                        </div>
+                        <small class="text-muted">Цель</small>
+                    </div>
+                    <div class="col-4 text-center">
+                        <div class="fw-600 text-warning">
+                            {{ goal.remaining_amount|floatformat:0 }}
+                        </div>
+                        <small class="text-muted">Осталось</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Deposit Form -->
+        <div class="card">
+            <div class="card-body p-4">
+                <h5 class="fw-600 mb-3">
+                    <i class="bi bi-plus-circle text-success"></i> Сумма пополнения
+                </h5>
+                <form method="post">
+                    {% csrf_token %}
+
+                    <div class="mb-4">
+                        <label class="form-label fw-500">
+                            {{ form.amount.label }}
+                        </label>
+                        {{ form.amount }}
+                        {% if form.amount.errors %}
+                            <div class="text-danger small mt-1">
+                                {{ form.amount.errors.0 }}
+                            </div>
+                        {% endif %}
+                        <div class="text-muted small mt-1">
+                            Осталось накопить: {{ goal.remaining_amount|floatformat:0 }} сум
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary px-4">
+                            <i class="bi bi-plus-circle"></i> Пополнить
+                        </button>
+                        <a href="{% url 'goals:list' %}"
+                           class="btn btn-outline-secondary px-4">
+                            <i class="bi bi-x-lg"></i> Отмена
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

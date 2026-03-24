@@ -1,0 +1,144 @@
+{% extends 'core/base.html' %}
+
+{% block title %}{{ action }} — FinanceApp{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h1>💼 {{ action }}</h1>
+        <p>Установите лимит расходов по категории</p>
+    </div>
+    <a href="{% url 'budget:list' %}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i> Назад
+    </a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-wallet2 text-success"></i> Настройка бюджета
+            </div>
+            <div class="card-body p-4">
+                <form method="post">
+                    {% csrf_token %}
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-500">{{ form.category.label }}</label>
+                            {{ form.category }}
+                            {% if form.category.errors %}
+                                <div class="text-danger small mt-1">{{ form.category.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-500">{{ form.period.label }}</label>
+                            {{ form.period }}
+                            {% if form.period.errors %}
+                                <div class="text-danger small mt-1">{{ form.period.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-500">{{ form.limit_amount.label }}</label>
+                        {{ form.limit_amount }}
+                        {% if form.limit_amount.errors %}
+                            <div class="text-danger small mt-1">{{ form.limit_amount.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label fw-500">{{ form.start_date.label }}</label>
+                            {{ form.start_date }}
+                            {% if form.start_date.errors %}
+                                <div class="text-danger small mt-1">{{ form.start_date.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-500">{{ form.end_date.label }}</label>
+                            {{ form.end_date }}
+                            {% if form.end_date.errors %}
+                                <div class="text-danger small mt-1">{{ form.end_date.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary px-4">
+                            <i class="bi bi-check-lg"></i> Сохранить
+                        </button>
+                        <a href="{% url 'budget:list' %}" class="btn btn-outline-secondary px-4">
+                            <i class="bi bi-x-lg"></i> Отмена
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Правая колонка -->
+    <div class="col-lg-4">
+        <div class="card mb-3">
+            <div class="card-header">
+                <i class="bi bi-lightbulb text-warning"></i> Как это работает
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled mb-0">
+                    <li class="mb-2">
+                        <i class="bi bi-check-circle text-success me-2"></i>
+                        Выберите категорию расходов
+                    </li>
+                    <li class="mb-2">
+                        <i class="bi bi-check-circle text-success me-2"></i>
+                        Укажите максимальный лимит
+                    </li>
+                    <li class="mb-2">
+                        <i class="bi bi-check-circle text-success me-2"></i>
+                        Установите период бюджета
+                    </li>
+                    <li>
+                        <i class="bi bi-check-circle text-success me-2"></i>
+                        Следите за расходами на главной
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-bar-chart text-primary"></i> Рекомендации
+            </div>
+            <div class="card-body p-0">
+                <div class="list-group list-group-flush rounded-3">
+                    <div class="list-group-item border-0 py-2">
+                        <div class="d-flex justify-content-between">
+                            <span>🍔 Питание</span>
+                            <span class="text-muted small">30% дохода</span>
+                        </div>
+                    </div>
+                    <div class="list-group-item border-0 py-2">
+                        <div class="d-flex justify-content-between">
+                            <span>🚗 Транспорт</span>
+                            <span class="text-muted small">10% дохода</span>
+                        </div>
+                    </div>
+                    <div class="list-group-item border-0 py-2">
+                        <div class="d-flex justify-content-between">
+                            <span>🎬 Развлечения</span>
+                            <span class="text-muted small">10% дохода</span>
+                        </div>
+                    </div>
+                    <div class="list-group-item border-0 py-2">
+                        <div class="d-flex justify-content-between">
+                            <span>💊 Здоровье</span>
+                            <span class="text-muted small">5% дохода</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
